@@ -1,29 +1,43 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+﻿using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using ParkingLotSystem.Data;
-using ParkingSystem.Models;
+using ParkingLotSystem.Models.ViewModels;
 
 namespace ParkingLotSystem.Pages.ParkingLots
 {
     public class IndexModel : PageModel
     {
-        private readonly ParkingLotSystem.Data.ParkingLotSystemContext _context;
+        private readonly ParkingLotSystemContext _context;
 
-        public IndexModel(ParkingLotSystem.Data.ParkingLotSystemContext context)
+        public IndexModel(ParkingLotSystemContext context)
         {
             _context = context;
         }
 
-        public IList<ParkingLot> ParkingLot { get;set; } = default!;
+        public ParkingLotIndexData ParkingLotData { get; set; } = new ParkingLotIndexData();
+        public int ParkingLotID { get; set; }
 
-        public async Task OnGetAsync()
+        public async Task OnGetAsync(int? id)
         {
-            ParkingLot = await _context.ParkingLot.ToListAsync();
+            ParkingLotData.ParkingLots = await _context.ParkingLot
+                .Include(l => l.PlanParkingLots)
+                    .ThenInclude(pl => pl.SubscriptionPlan)
+                .AsNoTracking()
+                .OrderBy(l => l.Name)
+                .ToListAsync();
+
+            if (id != null)
+            {
+                ParkingLotID = id.Value;
+
+                var selectedLot = ParkingLotData.ParkingLots
+                    .Single(l => l.ID == id.Value);
+
+                ParkingLotData.SubscriptionPlans = selectedLot.PlanParkingLots
+                    .Select(pl => pl.SubscriptionPlan!)
+                    .OrderBy(p => p.Name)
+                    .ToList();
+            }
         }
     }
 }
