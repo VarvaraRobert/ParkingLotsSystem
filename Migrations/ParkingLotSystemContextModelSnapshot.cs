@@ -54,6 +54,74 @@ namespace ParkingLotSystem.Migrations
 
                     b.ToTable("ParkingLot");
                 });
+
+            modelBuilder.Entity("ParkingSystem.Models.PlanParkingLot", b =>
+                {
+                    b.Property<int>("SubscriptionPlanID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ParkingLotID")
+                        .HasColumnType("int");
+
+                    b.HasKey("SubscriptionPlanID", "ParkingLotID");
+
+                    b.HasIndex("ParkingLotID");
+
+                    b.ToTable("PlanParkingLot");
+                });
+
+            modelBuilder.Entity("ParkingSystem.Models.SubscriptionPlan", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("MonthlyPrice")
+                        .HasColumnType("decimal(8, 2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("SubscriptionPlan");
+                });
+
+            modelBuilder.Entity("ParkingSystem.Models.PlanParkingLot", b =>
+                {
+                    b.HasOne("ParkingSystem.Models.ParkingLot", "ParkingLot")
+                        .WithMany("PlanParkingLots")
+                        .HasForeignKey("ParkingLotID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ParkingSystem.Models.SubscriptionPlan", "SubscriptionPlan")
+                        .WithMany("PlanParkingLots")
+                        .HasForeignKey("SubscriptionPlanID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ParkingLot");
+
+                    b.Navigation("SubscriptionPlan");
+                });
+
+            modelBuilder.Entity("ParkingSystem.Models.ParkingLot", b =>
+                {
+                    b.Navigation("PlanParkingLots");
+                });
+
+            modelBuilder.Entity("ParkingSystem.Models.SubscriptionPlan", b =>
+                {
+                    b.Navigation("PlanParkingLots");
+                });
 #pragma warning restore 612, 618
         }
     }
