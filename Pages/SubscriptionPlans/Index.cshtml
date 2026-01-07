@@ -1,0 +1,107 @@
+﻿@page "{id:int?}"
+@model ParkingLotSystem.Pages.SubscriptionPlans.IndexModel
+
+@{
+    ViewData["Title"] = "Subscription plans";
+}
+
+<h1>Subscription plans</h1>
+
+<p>
+    <a asp-page="Create">Create New</a>
+</p>
+
+<form asp-page="./Index" method="get">
+    <div class="form-actions no-color">
+        <p>
+            Find by plan name:
+            <input type="text" name="searchString" value="@Model.CurrentFilter" />
+            <input type="submit" value="Search" class="btn btn-primary" /> |
+            <a asp-page="./Index">Back to full list</a>
+        </p>
+    </div>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                <a asp-page="./Index"
+                   asp-route-sortOrder="@Model.NameSort"
+                   asp-route-searchString="@Model.CurrentFilter">
+                    Name
+                </a>
+            </th>
+            <th>
+                <a asp-page="./Index"
+                   asp-route-sortOrder="@Model.PriceSort"
+                   asp-route-searchString="@Model.CurrentFilter">
+                    Monthly price
+                </a>
+            </th>
+            <th>Duration days</th>
+            <th>Parking lots</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.PlanData.SubscriptionPlans)
+        {
+            string selectedRow = "";
+            if (item.ID == Model.SubscriptionPlanID)
+            {
+                selectedRow = "table-success";
+            }
+
+            <tr class="@selectedRow">
+                <td>@item.Name</td>
+                <td>@item.MonthlyPrice</td>
+                <td>@item.DurationDays</td>
+                <td>
+                    @if (item.PlanParkingLots != null && item.PlanParkingLots.Any())
+                    {
+                        @string.Join(", ", item.PlanParkingLots.Select(pp => pp.ParkingLot!.Name))
+                    }
+                </td>
+                <td>
+                    <a asp-page="./Index"
+                       asp-route-id="@item.ID"
+                       asp-route-sortOrder="@Request.Query["sortOrder"]"
+                       asp-route-searchString="@Model.CurrentFilter">Select</a> |
+                    <a asp-page="./Edit" asp-route-id="@item.ID">Edit</a> |
+                    <a asp-page="./Details" asp-route-id="@item.ID">Details</a> |
+                    <a asp-page="./Delete" asp-route-id="@item.ID">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.PlanData.ParkingLots != null && Model.PlanData.ParkingLots.Any())
+{
+    <h3>Parking lots included in the selected plan</h3>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Address</th>
+                <th>City</th>
+                <th>Capacity</th>
+                <th>Hourly rate</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var lot in Model.PlanData.ParkingLots)
+            {
+                <tr>
+                    <td>@lot.Name</td>
+                    <td>@lot.Address</td>
+                    <td>@lot.City</td>
+                    <td>@lot.Capacity</td>
+                    <td>@lot.HourlyRate</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
